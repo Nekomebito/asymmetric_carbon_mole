@@ -1,0 +1,97 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>不斉炭素モグラたたき</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1efe7;color:#24372e;font-family:system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,.muted{color:#53655b}button,select{font:inherit;border:1px solid #b8c5b9;border-radius:9px;padding:9px 13px;background:white;color:#24372e}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #d79b37;outline-offset:2px}.primary{background:#285d48;color:white;border-color:#285d48;font-weight:bold}.panel{background:white;border:1px solid #d9ded3;border-radius:15px;padding:15px;margin:14px 0}.settings,.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.settings label{display:grid;gap:4px;font-size:13px}.stats{justify-content:space-around;text-align:center}.stats b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hole{position:relative;background:#dce7d3;border:1px solid #becfb2;border-radius:17px;padding:12px 8px 30px;min-width:0;overflow:hidden}.holehead{display:flex;justify-content:space-between;font-size:12px;color:#52684f;margin-bottom:9px}.slot{height:245px;position:relative;overflow:hidden;display:flex;align-items:end;justify-content:center}.pit{height:24px;background:#38483a;border:5px solid #a4b79a;border-radius:50%;position:absolute;bottom:10px;left:10%;width:80%;z-index:2}.mcard{width:100%;height:240px;border:1px solid #a9b7a3;border-radius:12px;background:#fffefa;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;animation:rise .23s ease-out;box-shadow:0 3px 8px #455c3b22}.mcard.exit{animation:sink .23s ease-in forwards;pointer-events:none}@keyframes rise{from{transform:translateY(105%)}to{transform:translateY(0)}}@keyframes sink{to{transform:translateY(105%);opacity:0}}.mcard svg{width:100%;height:175px;overflow:visible}.bond{stroke:#34483b;stroke-width:1.8;stroke-linecap:round}.atom text{font-size:17px;font-weight:600;fill:#23382b;pointer-events:none}.atom rect{fill:transparent;stroke:transparent}.atom.carbon{cursor:pointer}.atom.carbon:hover rect,.atom.carbon:focus rect{fill:#e2ede0;stroke:#86ad8c}.atom.hit rect{fill:#bce6bc;stroke:#39854a}.atom.bad rect{fill:#ffd4cb;stroke:#b74431}.atom.reveal rect{fill:#ffdf90;stroke:#b88a2e}.bar{height:5px;background:#e5e8df;width:90%;border-radius:5px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:#4c9a6c;width:100%}.feedback{min-height:25px;font-size:13px;font-weight:bold;text-align:center;display:flex;align-items:center;justify-content:center}.none{font-size:13px;padding:5px 12px}.review{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.review article{border:1px solid #ddd;border-radius:10px;padding:10px}.review svg{width:100%;height:155px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #ddd}.scroll{overflow:auto}.empty{align-self:center;color:#74846d;font-size:14px}.good{color:#26713c}.badtext{color:#ac382b}@media(max-width:760px){main{padding:10px}.field{grid-template-columns:1fr}.hole{padding:7px 10px 22px}.slot{height:190px}.mcard{height:185px}.mcard svg{height:125px}.pit{bottom:5px;height:17px}.stats b{font-size:23px}}@media(prefers-reduced-motion:reduce){.mcard,.mcard.exit{animation:none}}
+</style><main><header><div><small>高校化学 / 構造式トレーニング</small><h1>不斉炭素モグラたたき</h1></div><span class="muted">CH₃・CH₂・多重結合に注意！</span></header>
+<section class="panel"><div class="settings"><label>難易度<select id="level"><option value="1">初級：単純な鎖状</option><option value="2">中級：枝分かれ</option><option value="3">上級：複数の不斉炭素</option><option value="4">環状化合物</option><option value="0">全種類混合</option></select></label><label>カード出現時間<select id="duration"><option value="0">無制限</option><option value="20">20秒</option><option value="15" selected>15秒</option><option value="10">10秒</option><option value="5">5秒</option></select></label><label>出題枚数<select id="count"><option>10</option><option selected>20</option><option>30</option></select></label><button class="primary" id="start">スタート</button><button id="stop" disabled>終了</button></div><p class="muted" style="margin-bottom:0;font-size:13px">炭素をクリックして撃破！ 複数ある場合はすべて選択。ない場合はカードの「不斉炭素なし」を押します。誤クリックは記録されます。</p></section>
+<div class="panel stats"><div><small>撃破</small><b id="kills">0</b></div><div><small>誤クリック</small><b id="errors">0</b></div><div><small>逃した</small><b id="misses">0</b></div><div><small>出現枚数</small><b id="progress">0 / 20</b></div></div>
+<div id="field" class="field"></div><p id="message" role="status" class="muted">設定を選んでスタートしてください。</p>
+<section class="panel"><h2>復習</h2><div id="review" class="review"><span class="muted">ゲーム終了後、誤答・逃したカードを表示します。</span></div></section>
+<section class="panel"><header><h2>成績履歴</h2><button id="reset">履歴をリセット</button></header><div class="scroll"><table><thead><tr><th>日時</th><th>難易度</th><th>制限</th><th>撃破 / 出現</th><th>誤クリック</th><th>逃した</th><th>所要時間</th></tr></thead><tbody id="history"></tbody></table></div><small id="storageNote"></small></section>
+</main><script>
+'use strict';
+// Each node is a displayed group. C groups represent their attachment carbon.
+// A chain is described by carbon positions, with branches and bond orders.
+const DB=[];
+function chain(name,level,n,branches,targets,bonds={},ends={}){
+ const nodes=Array.from({length:n},(_,i)=>({x: n===1?160:32+i*256/(n-1),y:91,element:'C',fixed:ends[i]||null}));
+ const edges=[];for(let i=0;i<n-1;i++)edges.push([i,i+1,bonds[i]||1]);
+ for(const [i,label,dir] of branches){nodes.push({x:nodes[i].x,y:91+dir*58,element:label.startsWith('C')?'C':label==='OH'?'O':label==='NH2'?'N':label,label});edges.push([i,nodes.length-1,1]);}
+ DB.push({name,level,nodes,edges,targets});
+}
+chain('エタノール',1,2,[[1,'OH',1]],[]);
+chain('2-プロパノール',1,3,[[1,'OH',1]],[]);
+chain('2-ブタノール',1,4,[[1,'OH',1]],[1]);
+chain('2-ペンタノール',1,5,[[1,'OH',1]],[1]);
+chain('3-ペンタノール',1,5,[[2,'OH',1]],[]);
+chain('乳酸',1,3,[[1,'OH',1]],[1],{}, {2:'COOH'});
+chain('アラニン',1,3,[[1,'NH2',1]],[1],{}, {2:'COOH'});
+chain('グリシン',1,2,[[0,'NH2',1]],[],{}, {1:'COOH'});
+chain('2-クロロブタン',1,4,[[1,'Cl',1]],[1]);
+chain('1-ブロモプロパン',1,3,[[0,'Br',1]],[]);
+chain('2-メチルブタン',2,4,[[1,'CH3',1]],[]);
+chain('3-メチルペンタン',2,5,[[2,'CH3',1]],[]);
+chain('3-メチルヘキサン',2,6,[[2,'CH3',1]],[2]);
+chain('2-メチル-2-ブタノール',2,4,[[1,'CH3',-1],[1,'OH',1]],[]);
+chain('3-メチル-3-ペンタノール',2,5,[[2,'CH3',-1],[2,'OH',1]],[]);
+chain('2-クロロ-2-メチルブタン',2,4,[[1,'CH3',-1],[1,'Cl',1]],[]);
+chain('2-ブロモ-2-クロロブタン',2,4,[[1,'Br',-1],[1,'Cl',1]],[1]);
+chain('2-メチル-1-ブタノール',2,4,[[0,'OH',1],[1,'CH3',-1]],[1]);
+chain('2-メチル酪酸',2,4,[[1,'CH3',1]],[1],{}, {0:'COOH'});
+chain('3-ブテン-2-オール',2,4,[[1,'OH',1]],[1],{2:2});
+chain('2-ブテン',2,4,[],[],{1:2});
+chain('2,3-ブタンジオール',3,4,[[1,'OH',1],[2,'OH',-1]],[1,2]);
+chain('2,3-ジクロロブタン',3,4,[[1,'Cl',1],[2,'Cl',-1]],[1,2]);
+chain('2,3-ペンタンジオール',3,5,[[1,'OH',1],[2,'OH',-1]],[1,2]);
+chain('2,4-ペンタンジオール',3,5,[[1,'OH',1],[3,'OH',-1]],[1,3]);
+chain('3-メチル-2-ペンタノール',3,5,[[1,'OH',1],[2,'CH3',-1]],[1,2]);
+chain('2,3-ジヒドロキシ酪酸',3,4,[[1,'OH',1],[2,'OH',-1]],[1,2],{}, {0:'COOH'});
+chain('酒石酸',3,4,[[1,'OH',1],[2,'OH',-1]],[1,2],{}, {0:'COOH',3:'COOH'});
+chain('2,3,4-トリクロロヘキサン',3,6,[[1,'Cl',1],[2,'Cl',-1],[3,'Cl',1]],[1,2,3]);
+function ring(name,n,branches,targets,double=-1){
+ const nodes=Array.from({length:n},(_,i)=>{let t=-Math.PI/2+2*Math.PI*i/n;return {x:160+77*Math.cos(t),y:91+64*Math.sin(t),element:'C'}});
+ const edges=nodes.map((_,i)=>[i,(i+1)%n,i===double?2:1]);
+ for(const [i,label] of branches){let t=-Math.PI/2+2*Math.PI*i/n;nodes.push({x:160+132*Math.cos(t),y:91+91*Math.sin(t),element:label==='CH3'?'C':label==='OH'?'O':label,label});edges.push([i,nodes.length-1,1]);}
+ DB.push({name,level:4,nodes,edges,targets});
+}
+ring('シクロヘキサン',6,[],[]);
+ring('シクロヘキサノール',6,[[0,'OH']],[]);
+ring('メチルシクロペンタン',5,[[0,'CH3']],[]);
+ring('1,2-ジメチルシクロヘキサン',6,[[1,'CH3'],[2,'CH3']],[1,2]);
+ring('1,3-ジメチルシクロヘキサン',6,[[1,'CH3'],[3,'CH3']],[1,3]);
+ring('1,4-ジメチルシクロヘキサン',6,[[1,'CH3'],[4,'CH3']],[]);
+ring('2-メチルシクロヘキサノール',6,[[1,'OH'],[2,'CH3']],[1,2]);
+ring('シクロヘキサ-2-エン-1-オール',6,[[1,'OH']],[1],2);
+ring('シクロヘキサ-3-エン-1-オール',6,[[1,'OH']],[1],3);
+function label(m,i){let a=m.nodes[i];if(a.label||a.fixed)return a.label||a.fixed;let h=4-m.edges.filter(e=>e[0]===i||e[1]===i).reduce((s,e)=>s+e[2],0);return 'C'+(h?'H'+(h===1?'':h):'')}
+const sub=s=>s.replace(/[0-9]/g,x=>'₀₁₂₃₄₅₆₇₈₉'[x]);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},txt){let e=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e}
+function draw(m,callback,flip=false,reveal=false){
+ const svg=el('svg',{viewBox:'-12 -18 344 220','aria-label':'構造式'});
+ const pos=m.nodes.map(a=>({x:flip?320-a.x:a.x,y:a.y}));
+ const display=m.nodes.map((a,i)=>{let l=label(m,i);if(l==='COOH'){let e=m.edges.find(e=>e[0]===i||e[1]===i);let j=e[0]===i?e[1]:e[0];if(pos[j].x>pos[i].x)return 'HOOC'}return l});
+ const widths=m.nodes.map((a,i)=>Math.max(19,sub(display[i]).length*9+8));
+ for(const [a,b,order] of m.edges){let p=pos[a],q=pos[b],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;const inset=i=>Math.min(Math.abs(ux)>.01?widths[i]/2/Math.abs(ux):Infinity,Math.abs(uy)>.01?12/Math.abs(uy):Infinity);let ia=inset(a),ib=inset(b);for(let k=0;k<order;k++){let d=(k-(order-1)/2)*4;svg.append(el('line',{x1:p.x+ux*ia-uy*d,y1:p.y+uy*ia+ux*d,x2:q.x-ux*ib-uy*d,y2:q.y-uy*ib+ux*d,class:'bond'}));}}
+ const groups=[];
+ m.nodes.forEach((a,i)=>{let p=pos[i],carbon=a.element==='C',g=el('g',{class:'atom'+(carbon?' carbon':'')+(reveal&&m.targets.includes(i)?' reveal':'')});g.append(el('rect',{x:p.x-widths[i]/2,y:p.y-13,width:widths[i],height:26,rx:5}),el('text',{x:p.x,y:p.y+6,'text-anchor':'middle'},sub(display[i])));if(carbon&&callback){g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',label(m,i)+' 炭素 '+(i+1));g.addEventListener('click',()=>callback(i,g));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();callback(i,g)}})}svg.append(g);groups.push(g)});
+ return {svg,groups};
+}
+const $=id=>document.getElementById(id),key='chiral-mole-v1-history';
+let history=[];try{history=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(history))history=[]}catch(e){$('storageNote').textContent='この環境では履歴を保存できません。'}
+function save(){try{localStorage.setItem(key,JSON.stringify(history))}catch(e){$('storageNote').textContent='履歴の永続保存が利用できません。'}}
+function renderHistory(){let body=$('history');body.replaceChildren();for(const r of history){let tr=document.createElement('tr');for(const v of [r.date,r.level,r.duration,r.kills+' / '+r.shown,r.errors,r.misses,r.seconds+'秒']){let td=document.createElement('td');td.textContent=v;tr.append(td)}body.append(tr)}if(!history.length){let tr=body.insertRow();let td=tr.insertCell();td.colSpan=7;td.textContent='まだ記録がありません。'}}
+const slots=Array.from({length:3},(_,i)=>{let h=document.createElement('section');h.className='hole';h.innerHTML='<div class="holehead"><b>HOLE 0'+(i+1)+'</b><span>待機中</span></div><div class="slot"><span class="empty">カード待機中</span></div><div class="pit"></div>'; $('field').append(h);return {h,area:h.querySelector('.slot'),status:h.querySelector('.holehead span'),card:null}});
+let running=false,timer=null,queue=[],shown=0,kills=0,errors=0,misses=0,total=20,duration=15,started=0,review=[],levelName='',next=[];
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function stats(){$('kills').textContent=kills;$('errors').textContent=errors;$('misses').textContent=misses;$('progress').textContent=shown+' / '+total}
+function clearSlot(s){s.card=null;s.area.innerHTML='<span class="empty">カード待機中</span>';s.status.textContent='待機中'}
+function start(){if(running)return;let lv=+$('level').value;levelName=$('level').selectedOptions[0].textContent;duration=+$('duration').value;total=+$('count').value;let pool=DB.filter(m=>!lv||m.level===lv);queue=[];while(queue.length<total){let batch=shuffle([...pool]);if(queue.length&&batch[0]===queue.at(-1))batch.push(batch.shift());queue.push(...batch)}queue=queue.slice(0,total);shown=kills=errors=misses=0;review=[];started=performance.now();running=true;slots.forEach(clearSlot);next=shuffle([0,1,2]).map(i=>started+i*650+100);$('review').textContent='プレイ中…';$('message').textContent='すべての不斉炭素を見つけよう！';for(let id of ['level','duration','count','start'])$(id).disabled=true;$('stop').disabled=false;stats();timer=setInterval(tick,50);tick()}
+function spawn(s,now){let m=queue.shift();if(!m)return;shown++;let c={m,hit:new Set(),wrong:0,deadline:duration?now+duration*1000:Infinity,flip:Math.random()<.5,finished:false};s.card=c;s.status.textContent='出現中';let card=document.createElement('div');card.className='mcard';c.dom=card;
+ let d=draw(m,(i,g)=>{if(!running||s.card!==c||c.finished||c.hit.has(i))return;if(m.targets.includes(i)){c.hit.add(i);g.classList.add('hit');c.feed.textContent='正解！';c.feed.className='feedback good';if(c.hit.size===m.targets.length)finish(s,true)}else{wrong(c,g)}},c.flip);c.groups=d.groups;card.append(d.svg);
+ let bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';c.bar=bar.firstChild;card.append(bar);let b=document.createElement('button');b.className='none';b.textContent='不斉炭素なし';b.onclick=()=>{if(!running||c.finished)return;if(!m.targets.length)finish(s,true);else wrong(c)};card.append(b);c.feed=document.createElement('div');c.feed.className='feedback';c.feed.textContent='';card.append(c.feed);s.area.replaceChildren(card);stats()}
+function wrong(c,g){errors++;c.wrong++;c.feed.textContent='違います！';c.feed.className='feedback badtext';if(g){g.classList.add('bad');setTimeout(()=>g.classList.remove('bad'),350)}stats()}
+function finish(s,win){let c=s.card;if(!c||c.finished)return;c.finished=true;if(win)kills++;else misses++;if(c.wrong||!win)review.push({m:c.m,flip:c.flip,wrong:c.wrong,win});c.feed.textContent=win?'撃破！':'時間切れ';c.feed.className='feedback '+(win?'good':'badtext');for(let i of c.m.targets)c.groups[i].classList.add(win?'hit':'reveal');s.status.textContent=win?'撃破！':'逃した';c.exitAt=performance.now()+500;stats()}
+function tick(){if(!running)return;let now=performance.now();slots.forEach((s,i)=>{let c=s.card;if(c){if(c.finished){if(now>=c.exitAt&&!c.exiting){c.exiting=true;c.dom.classList.add('exit');c.clearAt=now+240}if(c.exiting&&now>=c.clearAt){clearSlot(s);next[i]=now+300+Math.random()*650}}else if(duration){c.bar.style.width=Math.max(0,(c.deadline-now)/(duration*1000)*100)+'%';if(now>=c.deadline)finish(s,false)}}else if(queue.length&&now>=next[i])spawn(s,now)});if(!queue.length&&slots.every(s=>!s.card))end(false)}
+function end(manual){if(!running)return;if(manual){for(let s of slots)if(s.card&&!s.card.finished)finish(s,false)}running=false;clearInterval(timer);slots.forEach(clearSlot);for(let id of ['level','duration','count','start'])$(id).disabled=false;$('stop').disabled=true;history.unshift({date:new Date().toLocaleString('ja-JP'),level:levelName,duration:duration?duration+'秒':'無制限',kills,shown,errors,misses,seconds:Math.round((performance.now()-started)/1000)});history=history.slice(0,100);save();renderHistory();$('message').textContent=(manual?'終了':'全カード終了')+'：'+kills+' / '+shown+' 撃破、誤クリック '+errors+' 回';$('review').replaceChildren();if(!review.length){$('review').textContent='復習対象なし！';return}for(let r of review){let a=document.createElement('article');let title=document.createElement('b');title.textContent=r.m.name;a.append(title,draw(r.m,null,r.flip,true).svg);let p=document.createElement('small');p.textContent='不斉炭素 '+r.m.targets.length+'個（黄色）／ '+(r.win?'撃破':'未撃破')+'・誤クリック '+r.wrong+'回';a.append(p);$('review').append(a)}}
+$('start').onclick=start;$('stop').onclick=()=>end(true);$('reset').onclick=()=>{if(confirm('成績履歴をすべて削除しますか？')){history=[];save();renderHistory()}};$('count').onchange=()=>{$('progress').textContent='0 / '+$('count').value};renderHistory();
+</script></html>
